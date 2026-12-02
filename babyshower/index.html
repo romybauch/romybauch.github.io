@@ -241,15 +241,16 @@ const SHAPES = ['♥','★'];
 /* Pictures: img/lia.jpg, img/yuval.jpg for the moms; img/q<N>-<1|2>.jpg for any other answer.
    A missing file falls back to the emoji illustration. */
 const imgOk = {};
-function imgSrc(qi, i, o){ return o.p ? `img/${o.p}.jpg` : `img/q${qi+1}-${i+1}.jpg`; }
-function pic(src, emoji, cls){
+function imgSrc(qi, i, o){ return `img/q${qi+1}-${i+1}.jpg`; }
+function pic(src, emoji, cls, fallback){
   const el = h('div', {class:'pic ' + (cls||'')}, h('span', {class:'emo'}, emoji));
   const apply = () => { el.style.backgroundImage = `url("${src}")`; el.classList.add('has-img'); };
+  if (imgOk[src] === false && fallback){ src = fallback; fallback = null; }
   if (imgOk[src] === true) apply();
   else if (imgOk[src] !== false){
     const im = new Image();
     im.onload = () => { imgOk[src] = true; apply(); };
-    im.onerror = () => { imgOk[src] = false; };
+    im.onerror = () => { imgOk[src] = false; if (fallback) { src = fallback; fallback = null; const i2 = new Image(); i2.onload = () => { imgOk[src] = true; apply(); }; i2.src = src; } };
     im.src = src;
   }
   return el;
@@ -492,7 +493,7 @@ function hostMain(){
       const pct = total ? Math.round(t[i] * 100 / total) : 0;
       const card = h('div', {class:'opt' + (rev && w >= 0 ? (w === i ? ' win' : ' dim') : ''), style:`background:${optColor(o,i)}`},
         h('span', {class:'shape'}, SHAPES[i]),
-        pic(imgSrc(G.qi, i, o), o.e, 'opic'),
+        pic(imgSrc(G.qi, i, o), o.e, 'opic', o.p ? `img/${o.p}.jpg` : null),
         h('div', {class:'txt'}, o.t),
         rev ? h('div', {class:'count'}, t[i]) : null,
         rev ? h('div', {class:'pct'}, pct + '%') : null,
@@ -654,7 +655,7 @@ function playerMain(room, b){
       h('div', {class:'pgrid'}, Q.o.map((o, i) => h('button', {
         class:'pbtn' + (my === i ? ' sel' : my != null ? ' notsel' : ''),
         style:`background:${optColor(o,i)}`, onclick: () => vote(i)},
-        pic(imgSrc(S.qi, i, o), o.e, 'ppic'),
+        pic(imgSrc(S.qi, i, o), o.e, 'ppic', o.p ? `img/${o.p}.jpg` : null),
         h('span', {class:'ptxt'}, o.t),
         my === i ? h('span', {class:'tick'}, '✓') : null))),
       h('div', {class:'pstatus'}, my == null ? 'בחרי תשובה 👆' : ok ? 'ההצבעה נקלטה ✓ אפשר לשנות עד החשיפה' : 'שולחת…'));
