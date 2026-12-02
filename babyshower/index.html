@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>הבייבי שאוור של ליה ויובל 🎀</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#fff4f6; --bg2:#fde7ee; --ink:#3b2433; --muted:#8a6f7e;
+    --lia:#e2557f; --lia-soft:#fde0e9;
+    --yuval:#7b5bd6; --yuval-soft:#ece6fc;
+    --a:#f0784f; --a-soft:#fde6dc;
+    --b:#2aa39a; --b-soft:#d9f3f0;
+    --gold:#e8a817; --card:#ffffff; --radius:22px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1200px 700px at 85% -10%, #ffe1ea 0%, transparent 60%),
+               radial-gradient(900px 600px at -10% 110%, #ece4ff 0%, transparent 60%),
+               linear-gradient(180deg,var(--bg1),var(--bg2));
+    min-height:100%;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{font-family:inherit;cursor:pointer;border:0}
+  .hidden{display:none!important}
+  #app{min-height:100vh;display:flex;flex-direction:column}
+
+  /* decorations */
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .confetti span{position:absolute;top:-30px;font-size:22px;opacity:.55;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+
+  .wrap{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:22px 40px;gap:16px;max-width:1400px;width:100%;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{font-weight:900;font-size:22px;letter-spacing:.2px}
+  .brand small{display:block;font-weight:500;font-size:14px;color:var(--muted)}
+  .pill{background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;box-shadow:0 2px 10px rgba(120,60,90,.08)}
+  .status-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:8px;background:#bbb;vertical-align:middle}
+  .status-dot.on{background:#28b463}
+  .status-dot.off{background:#e74c3c}
+  .iconbtn{background:#fff;border-radius:50%;width:44px;height:44px;font-size:20px;box-shadow:0 2px 10px rgba(120,60,90,.1)}
+
+  .btn{border-radius:16px;padding:16px 30px;font-size:20px;font-weight:700;color:#fff;background:var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .08s}
+  .btn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+  .btn.pink{background:var(--lia)}
+  .btn.ghost{background:#fff;color:var(--ink)}
+  .btn.small{padding:10px 18px;font-size:16px}
+  .btn:disabled{opacity:.4;cursor:default}
+
+  /* lobby */
+  .lobby{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center;flex:1}
+  .hero h1{font-size:clamp(36px,5vw,68px);margin:0 0 6px;font-weight:900;line-height:1.05}
+  .hero h1 .l{color:var(--lia)} .hero h1 .y{color:var(--yuval)}
+  .hero p{font-size:22px;color:var(--muted);margin:0 0 24px}
+  .moms{display:flex;gap:26px;margin:10px 0 26px}
+  .mom{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;font-size:22px}
+  .avatar{width:150px;height:150px;border-radius:50%;background:#fff center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:60px;border:6px solid #fff;box-shadow:0 8px 24px rgba(120,60,90,.18)}
+  .avatar.lia{outline:5px solid var(--lia)} .avatar.yuval{outline:5px solid var(--yuval)}
+  .avatar.sm{width:64px;height:64px;font-size:28px;border-width:3px;outline-width:3px}
+  .avatar.md{width:96px;height:96px;font-size:40px;border-width:4px;outline-width:4px}
+  .joinbox{background:#fff;border-radius:28px;padding:26px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 12px 40px rgba(120,60,90,.14)}
+  .joinbox h2{margin:0;font-size:26px}
+  #qr{background:#fff;padding:10px;border-radius:12px}
+  #qr img,#qr canvas{display:block;width:240px!important;height:240px!important}
+  .code{font-size:46px;font-weight:900;letter-spacing:8px;color:var(--lia)}
+  .url{font-size:14px;color:var(--muted);direction:ltr;word-break:break-all;text-align:center}
+  .players{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:44px}
+  .chip{background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:18px;box-shadow:0 2px 8px rgba(120,60,90,.1);animation:pop .3s ease}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+  /* question (host) */
+  .qhead{display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .qnum{font-weight:700;color:var(--muted);font-size:20px}
+  .timer{width:84px;height:84px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;box-shadow:0 4px 16px rgba(120,60,90,.15);position:relative}
+  .timer svg{position:absolute;inset:0;transform:rotate(-90deg)}
+  .stem{font-size:clamp(28px,3.2vw,48px);font-weight:900;line-height:1.2;text-align:center;margin:6px 0 4px;display:flex;align-items:center;justify-content:center;gap:22px}
+  .voted{text-align:center;font-size:22px;color:var(--muted);font-weight:500}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:26px;flex:1}
+  .opt{position:relative;border-radius:var(--radius);padding:18px 24px;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center;min-height:200px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.12)}
+  .opt .txt{font-size:clamp(26px,2.8vw,42px);font-weight:900;line-height:1.2;position:relative;z-index:2}
+  .opt .shape{position:absolute;top:16px;inset-inline-start:20px;font-size:36px;opacity:.9;z-index:2}
+  .opt .bar{position:absolute;bottom:0;left:0;right:0;background:rgba(255,255,255,.22);height:0;transition:height 1.2s cubic-bezier(.2,.8,.2,1);z-index:1}
+  .opt .count{font-size:52px;font-weight:900;position:relative;z-index:2;line-height:1}
+  .opt .pct{font-size:24px;font-weight:700;opacity:.9;position:relative;z-index:2}
+  .opt.dim{filter:grayscale(.7) brightness(.9);opacity:.55;transform:scale(.97);transition:all .6s}
+  .opt.win{transform:scale(1.03);transition:all .6s}
+  .crown{position:absolute;top:-8px;inset-inline-end:18px;font-size:58px;z-index:3;animation:bounce 1s ease infinite alternate}
+  @keyframes bounce{to{transform:translateY(8px)}}
+  .manual{position:absolute;bottom:12px;inset-inline-end:14px;display:flex;gap:6px;z-index:3}
+  .manual button{background:rgba(255,255,255,.3);color:#fff;border-radius:10px;width:36px;height:36px;font-size:20px;font-weight:900}
+  .manual-on .manual{display:flex} .manual-off .manual{display:none}
+  .verdict{text-align:center;font-size:clamp(26px,3vw,40px);font-weight:900}
+  .controls{display:flex;justify-content:space-between;align-items:center;gap:14px}
+
+  /* final */
+  .final h1{text-align:center;font-size:clamp(34px,4vw,56px);margin:0;font-weight:900}
+  .final .sub{text-align:center;color:var(--muted);font-size:20px;margin-top:4px}
+  .finalgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .fcard{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 4px 14px rgba(120,60,90,.08);font-size:15px}
+  .fcard .q{color:var(--muted);margin-bottom:6px;line-height:1.3}
+  .fcard .a{font-weight:900;font-size:18px}
+  .podium{display:flex;justify-content:center;gap:20px;flex-wrap:wrap}
+  .pod{background:#fff;border-radius:18px;padding:14px 24px;font-size:20px;font-weight:700;box-shadow:0 4px 14px rgba(120,60,90,.1)}
+  .pod b{font-size:28px;margin-inline-end:8px}
+
+  /* settings */
+  .modal{position:fixed;inset:0;background:rgba(40,20,30,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .sheet{background:#fff;border-radius:26px;padding:28px;max-width:560px;width:100%;display:flex;flex-direction:column;gap:18px;max-height:90vh;overflow:auto}
+  .sheet h2{margin:0}
+  .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .row label{font-weight:700}
+  .note{font-size:14px;color:var(--muted);line-height:1.5}
+  .toggle{display:flex;align-items:center;gap:10px;font-weight:500}
+  .toggle input{width:22px;height:22px}
+
+  /* phone */
+  .phone{max-width:520px;margin:0 auto;padding:22px 18px 30px;display:flex;flex-direction:column;gap:18px;min-height:100vh;position:relative;z-index:1;width:100%}
+  .phone h1{font-size:30px;margin:6px 0 0;text-align:center;font-weight:900}
+  .phone .lead{text-align:center;color:var(--muted);font-size:18px;margin:0}
+  .field{width:100%;font-family:inherit;font-size:22px;padding:16px 18px;border-radius:16px;border:2px solid #f2c9d6;background:#fff;text-align:center;outline:none}
+  .field:focus{border-color:var(--lia)}
+  .pq{font-size:24px;font-weight:900;text-align:center;line-height:1.3;margin:4px 0}
+  .pbtn{width:100%;border-radius:20px;padding:26px 18px;font-size:23px;font-weight:900;color:#fff;box-shadow:0 7px 0 rgba(0,0,0,.15);display:flex;align-items:center;gap:14px;text-align:start;line-height:1.25;transition:transform .1s, opacity .2s}
+  .pbtn .shape{font-size:28px;flex:none}
+  .pbtn.sel{outline:6px solid var(--ink);outline-offset:3px}
+  .pbtn.notsel{opacity:.45}
+  .pbtn:active{transform:translateY(3px)}
+  .pstatus{text-align:center;font-weight:700;font-size:18px;min-height:26px}
+  .big-emoji{font-size:80px;text-align:center;line-height:1}
+  .card{background:#fff;border-radius:22px;padding:22px;box-shadow:0 8px 24px rgba(120,60,90,.1);text-align:center}
+  .card .w{font-size:26px;font-weight:900;margin:8px 0}
+  .ptimer{text-align:center;font-weight:900;font-size:20px;color:var(--muted)}
+  .banner{background:#fff3cd;color:#7a5a00;border-radius:14px;padding:10px 14px;font-size:15px;text-align:center}
+
+  .pic{position:relative;background:#fff center/cover no-repeat;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .pic.has-img .emo{display:none}
+  .pic .emo{line-height:1;letter-spacing:-4px;white-space:nowrap}
+  .opic{width:min(190px,22vh);aspect-ratio:1;border-radius:20px;font-size:68px;z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.15);background-color:rgba(255,255,255,.92)}
+  .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .pbtn{flex-direction:column;align-items:stretch;padding:10px 10px 14px;gap:10px;font-size:17px;text-align:center;position:relative}
+  .ppic{width:100%;aspect-ratio:1;border-radius:14px;font-size:56px;background-color:rgba(255,255,255,.92)}
+  .ptxt{line-height:1.25}
+  .tick{position:absolute;top:-10px;inset-inline-end:-10px;background:var(--ink);color:#fff;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px}
+  .avatar .emo{letter-spacing:0}
+  @media (max-width:900px){
+    .wrap{padding:18px}
+    .lobby{grid-template-columns:1fr}
+    .opts{grid-template-columns:1fr}
+    .finalgrid{grid-template-columns:1fr 1fr}
+    .avatar{width:110px;height:110px}
+  }
+</style>
+</head>
+<body>
+<div class="confetti" id="confetti"></div>
+<div id="app"></div>
+
+<script>
+/* =========================================================
+   Questions — edit here. who: whose photo shows on the host screen.
+   An option with who:'lia'/'yuval' is painted in that mom's color.
+   ========================================================= */
+const QUESTIONS = [
+  {who:'yuval', q:'במה הילדה של יובל תעסוק כשתגדל?', o:[{t:'מניקוריסטית', e:'💅✨'},{t:'ראש ממשלה', e:'🏛️🎤'}]},
+  {who:'lia',   q:'במה הילדה של ליה תעסוק כשתגדל?', o:[{t:'סטייליסטית של מפורסמות', e:'👗📸'},{t:'בעלת בר יין עם תפריט שלם של גבינות', e:'🍷🧀'}]},
+  {who:'both',  q:'מי תטעם ברי בגיל שנתיים ותבקש עוד?', o:'LY'},
+  {who:'both',  q:'מי תבקש לשים אודם קודם?', o:'LY'},
+  {who:'lia',   q:'מה הילדה של ליה תלבש ליום צילום בגן?', o:[{t:'את הלוק שליה הכינה לה', e:'🎀👗'},{t:'שמלת פורים ומגפי גשם שהיא בחרה בעצמה', e:'👑🥾'}]},
+  {who:'both',  q:'מי תבלה את כל התיכון ב״יש זמן״, תתאפס שבוע לפני הבגרויות ותפתיע את כולן?', o:'LY'},
+  {who:'both',  q:'מי תפתח את הארון של אמא שלה ותגיד ״וואי, לא ידעתי שיש לך וינטג׳״?', o:'LY'},
+  {who:'both',  q:'מי תגיד ״אני באה עם טרולי״ ותגיע לנתב״ג עם מזוודה של 23 קילו?', o:'LY'},
+  {who:'lia',   q:'מה הילדה של ליה תעשה קודם בחופשה בפריז?', o:[{t:'תחפש חנות וינטג׳', e:'👜🕰️'},{t:'תיכנס לחנות גבינות ותבקש לטעום הכול', e:'🧀🥖'}]},
+  {who:'yuval', q:'מה הילדה של יובל תזמין בדרינק הראשון שלה בגיל 18?', o:[{t:'אפרול שפריץ כי הוא יפה בתמונות', e:'🍹📸'},{t:'כוס יין כי היא באה עם פלטת גבינות', e:'🍷🧀'}]},
+  {who:'lia',   q:'איך ליה תגלה שהבת שלה מעשנת?', o:[{t:'היא תמצא מצית בכיס', e:'🧥🔥'},{t:'הבת שלה תבקש ממנה אש מתוך הרגל', e:'🚬🙋‍♀️'}]},
+  {who:'both',  q:'מי תזמין בקבוק יין לפי התווית ואז תגיד למלצר שהיא מרגישה ״נגיעות של אלון״?', o:'LY'},
+  {who:'both',  q:'מי תצא לסיגריה עם מישהי שהיא לא מכירה ותחזור עם הזמנה לחתונה שלה?', o:'LY'},
+  {who:'yuval', q:'מה הילדה של יובל תגיד כשהברמן ישאל אם הן רוצות עוד סיבוב?', o:[{t:'״לא, יש לי מחר עבודה״', e:'💼😴'},{t:'״רגע, יש לכם גם צ׳ייסר על חשבון הבית?״', e:'🥃🥃'}]},
+  {who:'yuval', q:'מה הילדה של יובל תשלח לקבוצה בבוקר שאחרי?', o:[{t:'״מי לקחה לי את הז׳קט?״', e:'🧥❓'},{t:'״של מי הז׳קט שלבשתי הביתה?״', e:'🧥🤔'}]},
+].map(x => ({...x, o: x.o === 'LY' ? [{t:'הילדה של ליה', p:'lia', e:'👶💗'},{t:'הילדה של יובל', p:'yuval', e:'👶💜'}] : x.o}));
+
+const QUESTION_SECONDS = 30;
+const TOPIC_ROOT = 'bshower-lia-yuval-v1';
+// Free public relays (WebSocket over HTTPS ports). Host picks the first that answers; phones get its number in the link.
+const BROKERS = [
+  'wss://broker.hivemq.com:8884/mqtt',
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://test.mosquitto.org:8081/mqtt',
+];
+const MQTT_SRC = [
+  'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js',
+  'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js',
+];
+const QR_SRC = [
+  'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
+  'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js',
+];
+
+/* ---------- helpers ---------- */
+const $app = document.getElementById('app');
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  if (attrs) for (const [k,v] of Object.entries(attrs)){
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'style') el.style.cssText = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()){
+    if (c == null || c === false) continue;
+    el.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+  }
+  return el;
+}
+function store(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function load(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function rid(n){ const s='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let r=''; for(let i=0;i<n;i++) r+=s[Math.floor(Math.random()*s.length)]; return r; }
+function loadScript(srcs){
+  return new Promise((res, rej) => {
+    let i = 0;
+    const next = () => {
+      if (i >= srcs.length) return rej(new Error('script'));
+      const s = document.createElement('script'); s.src = srcs[i++]; s.async = true;
+      s.onload = () => res(); s.onerror = () => { s.remove(); next(); };
+      document.head.appendChild(s);
+    };
+    next();
+  });
+}
+function optColor(opt, i){
+  if (opt.p === 'lia') return 'var(--lia)';
+  if (opt.p === 'yuval') return 'var(--yuval)';
+  return i === 0 ? 'var(--a)' : 'var(--b)';
+}
+const SHAPES = ['♥','★'];
+/* Pictures: img/lia.jpg, img/yuval.jpg for the moms; img/q<N>-<1|2>.jpg for any other answer.
+   A missing file falls back to the emoji illustration. */
+const imgOk = {};
+function imgSrc(qi, i, o){ return o.p ? `img/${o.p}.jpg` : `img/q${qi+1}-${i+1}.jpg`; }
+function pic(src, emoji, cls){
+  const el = h('div', {class:'pic ' + (cls||'')}, h('span', {class:'emo'}, emoji));
+  const apply = () => { el.style.backgroundImage = `url("${src}")`; el.classList.add('has-img'); };
+  if (imgOk[src] === true) apply();
+  else if (imgOk[src] !== false){
+    const im = new Image();
+    im.onload = () => { imgOk[src] = true; apply(); };
+    im.onerror = () => { imgOk[src] = false; };
+    im.src = src;
+  }
+  return el;
+}
+function momPic(who, cls){ return pic(`img/${who}.jpg`, '👶', 'mom-' + who + ' ' + (cls||'')); }
+function confetti(){
+  const c = document.getElementById('confetti'); c.innerHTML='';
+  const items = ['🎀','🍼','💗','✨','🧀','🍷','👶','💜'];
+  for (let i=0;i<18;i++){
+    const s = document.createElement('span');
+    s.textContent = items[i % items.length];
+    s.style.left = (Math.random()*100)+'%';
+    s.style.animationDuration = (9 + Math.random()*10)+'s';
+    s.style.animationDelay = (-Math.random()*18)+'s';
+    s.style.fontSize = (16+Math.random()*16)+'px';
+    c.appendChild(s);
+  }
+}
+confetti();
+
+/* ---------- relay (MQTT over WebSocket) ---------- */
+let mqttReady = null;
+function getMqtt(){ if (!mqttReady) mqttReady = loadScript(MQTT_SRC).then(() => window.mqtt); return mqttReady; }
+
+function connectBroker(index){
+  return getMqtt().then(mqtt => new Promise((res, rej) => {
+    const client = mqtt.connect(BROKERS[index], {
+      clientId: 'bs_' + rid(10), clean: true, connectTimeout: 7000, reconnectPeriod: 2500, keepalive: 30,
+    });
+    let done = false;
+    const t = setTimeout(() => { if (!done){ done = true; try{client.end(true);}catch(e){} rej(new Error('timeout')); } }, 8000);
+    client.once('connect', () => { if (!done){ done = true; clearTimeout(t); res(client); } });
+    client.on('error', () => {});
+  }));
+}
+
+/* =========================================================
+   HOST
+   ========================================================= */
+function hostMain(){
+  const fresh = () => ({room: rid(4), b: 0, phase:'lobby', qi:0, endsAt:0, players:{}, votes:{}, manual:{}, revealed:{}, autoReveal:true});
+  let G = load('bs_host', null) || fresh();
+  let client = null, connected = false, offline = false, timerInt = null, lastRender = '';
+
+  const T = s => `${TOPIC_ROOT}/${G.room}/${s}`;
+  const save = () => store('bs_host', G);
+  const playerUrl = () => location.origin + location.pathname + '?room=' + G.room + '&b=' + G.b;
+
+  function tally(qi){
+    const t = [0,0];
+    const v = G.votes[qi] || {};
+    for (const pid in v) if (v[pid] === 0 || v[pid] === 1) t[v[pid]]++;
+    const m = G.manual[qi] || [0,0];
+    return [t[0]+m[0], t[1]+m[1]];
+  }
+  function winnerOf(qi){ const t = tally(qi); if (t[0] === t[1]) return -1; return t[0] > t[1] ? 0 : 1; }
+  function scores(){
+    const s = {};
+    for (const pid in G.players) s[pid] = 0;
+    for (const qi in G.revealed){
+      const w = winnerOf(qi); if (w < 0) continue;
+      const v = G.votes[qi] || {};
+      for (const pid in v) if (v[pid] === w) s[pid] = (s[pid]||0) + 1;
+    }
+    return s;
+  }
+  function leaderboard(){
+    const s = scores();
+    return Object.keys(s).filter(p => G.players[p]).map(p => ({pid:p, name:G.players[p], s:s[p]})).sort((a,b)=>b.s-a.s);
+  }
+
+  function statePayload(){
+    const qi = G.qi;
+    const p = {v:1, phase:G.phase, qi, n:QUESTIONS.length, pl:Object.keys(G.players), left: G.phase==='q' ? Math.max(0, Math.round((G.endsAt-Date.now())/1000)) : 0};
+    if (G.phase === 'q') p.got = Object.keys(G.votes[qi] || {});
+    if (G.phase === 'reveal'){ p.tally = tally(qi); p.win = winnerOf(qi); }
+    if (G.phase === 'end'){
+      p.final = QUESTIONS.map((_,i) => G.revealed[i] ? winnerOf(i) : null);
+      const lb = leaderboard();
+      p.scores = Object.fromEntries(lb.map(x => [x.pid, x.s]));
+      p.rank = lb.map(x => x.pid);
+    }
+    return p;
+  }
+  function publish(){
+    if (!client || !connected) return;
+    try{ client.publish(T('state'), JSON.stringify(statePayload()), {qos:1, retain:true}); }catch(e){}
+  }
+  function commit(){ save(); publish(); render(); }
+
+  async function connect(){
+    // Try the saved broker first, then the others.
+    const order = [G.b, ...BROKERS.map((_,i)=>i).filter(i => i !== G.b)];
+    for (const i of order){
+      try{
+        const c = await connectBroker(i);
+        if (G.b !== i){ G.b = i; save(); }
+        client = c; connected = true; offline = false;
+        client.on('connect', () => { connected = true; subscribe(); publish(); render(true); });
+        client.on('close', () => { connected = false; render(true); });
+        client.on('offline', () => { connected = false; render(true); });
+        client.on('message', onMessage);
+        subscribe(); publish(); render(true);
+        return;
+      }catch(e){ /* try next */ }
+    }
+    offline = true; render(true);
+  }
+  function subscribe(){ client.subscribe([T('join'), T('vote')], {qos:1}); }
+
+  function onMessage(topic, payload){
+    let m; try{ m = JSON.parse(payload.toString()); }catch(e){ return; }
+    if (!m || typeof m.pid !== 'string' || m.pid.length > 40) return;
+    const name = String(m.name || '').slice(0, 24).trim() || 'אורחת';
+    let changed = false;
+    if (G.players[m.pid] !== name){ G.players[m.pid] = name; changed = true; }
+    if (topic.endsWith('/vote')){
+      const qi = m.qi|0, c = m.c;
+      if (G.phase === 'q' && qi === G.qi && (c === 0 || c === 1)){
+        G.votes[qi] = G.votes[qi] || {};
+        if (G.votes[qi][m.pid] !== c){ G.votes[qi][m.pid] = c; changed = true; }
+      }
+    }
+    if (changed){ save(); render(); }
+    publish(); // always answer, so the phone sees its join/vote confirmed
+    // auto reveal when everybody voted
+    if (G.phase === 'q' && G.autoReveal){
+      const np = Object.keys(G.players).length, nv = Object.keys(G.votes[G.qi]||{}).length;
+      if (np > 0 && nv >= np) setTimeout(() => { if (G.phase==='q' && Object.keys(G.votes[G.qi]||{}).length >= Object.keys(G.players).length) reveal(); }, 1500);
+    }
+  }
+
+  /* actions */
+  function startQ(i){ G.qi = i; G.phase = 'q'; G.endsAt = Date.now() + QUESTION_SECONDS*1000; G.votes[i] = G.votes[i] || {}; delete G.revealed[i]; commit(); }
+  function reveal(){ G.phase = 'reveal'; G.revealed[G.qi] = true; commit(); }
+  function next(){ if (G.qi + 1 >= QUESTIONS.length){ G.phase = 'end'; commit(); } else startQ(G.qi + 1); }
+  function prev(){ if (G.qi > 0){ G.qi--; G.phase = 'reveal'; G.revealed[G.qi] = true; commit(); } }
+  function bump(i, d){ const m = G.manual[G.qi] || [0,0]; m[i] = Math.max(0, m[i]+d); G.manual[G.qi] = m; commit(); }
+  function newGame(keepPlayers){
+    const old = G; G = fresh(); G.b = old.b; G.autoReveal = old.autoReveal;
+    if (keepPlayers){ G.room = old.room; G.players = old.players; }
+    else if (client){ try{ client.publish(`${TOPIC_ROOT}/${old.room}/state`, '', {qos:1, retain:true}); }catch(e){} }
+    if (client && !keepPlayers){ try{ client.end(true); }catch(e){} client = null; connected = false; connect(); }
+    commit();
+  }
+
+  // timer loop
+  setInterval(() => {
+    if (G.phase === 'q'){
+      const left = Math.max(0, Math.ceil((G.endsAt - Date.now())/1000));
+      const el = document.getElementById('tnum'); if (el) el.textContent = left;
+      const ring = document.getElementById('tring');
+      if (ring){ const f = left / QUESTION_SECONDS; ring.setAttribute('stroke-dashoffset', String(239 * (1 - f))); }
+      if (left <= 0 && G.autoReveal) reveal();
+    }
+  }, 250);
+  setInterval(publish, 4000); // heartbeat for phones that missed something
+
+  /* rendering */
+  function avatar(who, size){ return momPic(who, 'avatar ' + who + ' ' + (size||'')); }
+  function statusPill(){
+    let dot = 'status-dot', txt = 'מתחברת…';
+    if (connected){ dot += ' on'; txt = `${Object.keys(G.players).length} מחוברות`; }
+    else if (offline){ dot += ' off'; txt = 'בלי טלפונים (מצב ידני)'; }
+    return h('span', {class:'pill'}, h('span',{class:dot}), txt);
+  }
+  function topbar(){
+    return h('div', {class:'topbar'},
+      h('div', {class:'brand'}, '🎀 בייבי שאוור', h('small', null, 'ליה ויובל · שתי בנות בדרך')),
+      h('div', {class:'row'}, statusPill(), h('button', {class:'iconbtn', title:'הגדרות', onclick: openSettings}, '⚙️')));
+  }
+
+  function render(force){
+    const key = JSON.stringify([G, connected, offline]);
+    if (!force && key === lastRender) return;
+    lastRender = key;
+    const wrap = h('div', {class:'wrap'}, topbar());
+    if (G.phase === 'lobby') wrap.appendChild(lobbyView());
+    else if (G.phase === 'q' || G.phase === 'reveal') qView(wrap);
+    else wrap.appendChild(finalView());
+    $app.replaceChildren(wrap);
+    if (G.phase === 'lobby') drawQR();
+  }
+
+  function lobbyView(){
+    const names = Object.values(G.players);
+    return h('div', {class:'lobby'},
+      h('div', {class:'hero'},
+        h('h1', null, 'מי תהיה ', h('span',{class:'l'},'הבת של ליה'), h('br'), 'ומי ', h('span',{class:'y'},'הבת של יובל'), '?'),
+        h('p', null, '15 שאלות, אין תשובות נכונות — הרוב קובע מה יהיה העתיד שלהן 🔮'),
+        h('div', {class:'moms'},
+          h('div', {class:'mom'}, avatar('lia'), 'ליה'),
+          h('div', {class:'mom'}, avatar('yuval'), 'יובל')),
+        h('button', {class:'btn pink', onclick: () => startQ(0)}, 'יאללה, מתחילות! ▶')),
+      h('div', {class:'joinbox'},
+        offline ? h('div', {class:'banner'}, 'לא הצלחתי להתחבר לשירות ההצבעות. אפשר לשחק במצב ידני — סופרות ידיים ולוחצות + / −') : null,
+        h('h2', null, 'סורקות ומצטרפות 📱'),
+        h('div', {id:'qr'}),
+        h('div', {class:'code'}, G.room),
+        h('div', {class:'url'}, playerUrl()),
+        h('div', {class:'players'}, names.length ? names.map(n => h('span', {class:'chip'}, n)) : h('span', {class:'note'}, 'מחכות לאורחות…'))));
+  }
+
+  let qrLoaded = null;
+  function drawQR(){
+    const box = document.getElementById('qr'); if (!box) return;
+    qrLoaded = qrLoaded || loadScript(QR_SRC).catch(() => null);
+    qrLoaded.then(() => {
+      const b = document.getElementById('qr'); if (!b || !window.QRCode) return;
+      b.innerHTML = '';
+      new QRCode(b, {text: playerUrl(), width: 480, height: 480, colorDark:'#3b2433', colorLight:'#ffffff', correctLevel: QRCode.CorrectLevel.M});
+    });
+  }
+
+  function qView(wrap){
+    const Q = QUESTIONS[G.qi], rev = G.phase === 'reveal';
+    const t = tally(G.qi), total = t[0] + t[1], w = rev ? winnerOf(G.qi) : null;
+    const voters = Object.keys(G.votes[G.qi] || {}).length, np = Object.keys(G.players).length;
+    const left = Math.max(0, Math.ceil((G.endsAt - Date.now())/1000));
+
+    const timer = rev ? h('div', {style:'width:84px'}) : (() => {
+      const el = h('div', {class:'timer'}, h('span', {id:'tnum'}, left));
+      el.insertAdjacentHTML('afterbegin', `<svg width="84" height="84"><circle cx="42" cy="42" r="38" fill="none" stroke="#f6d3df" stroke-width="6"/><circle id="tring" cx="42" cy="42" r="38" fill="none" stroke="#e2557f" stroke-width="6" stroke-linecap="round" stroke-dasharray="239" stroke-dashoffset="${239*(1-left/QUESTION_SECONDS)}"/></svg>`);
+      return el;
+    })();
+
+    wrap.appendChild(h('div', {class:'qhead'},
+      h('div', {class:'qnum'}, `שאלה ${G.qi+1} מתוך ${QUESTIONS.length}`),
+      timer));
+
+    const side = Q.who === 'both' ? null : avatar(Q.who, 'md');
+    wrap.appendChild(h('div', {class:'stem'}, side, h('span', null, Q.q)));
+    wrap.appendChild(h('div', {class:'voted'}, rev
+      ? (total ? `${total} קולות` : 'אף אחת לא הצביעה 🙈')
+      : `${voters}${np ? ' / ' + np : ''} הצביעו`));
+
+    const opts = h('div', {class:'opts ' + (offline || rev || !connected ? 'manual-on' : 'manual-on')});
+    Q.o.forEach((o, i) => {
+      const pct = total ? Math.round(t[i] * 100 / total) : 0;
+      const card = h('div', {class:'opt' + (rev && w >= 0 ? (w === i ? ' win' : ' dim') : ''), style:`background:${optColor(o,i)}`},
+        h('span', {class:'shape'}, SHAPES[i]),
+        pic(imgSrc(G.qi, i, o), o.e, 'opic'),
+        h('div', {class:'txt'}, o.t),
+        rev ? h('div', {class:'count'}, t[i]) : null,
+        rev ? h('div', {class:'pct'}, pct + '%') : null,
+        rev ? h('div', {class:'bar', 'data-h': pct}) : null,
+        rev && w === i ? h('div', {class:'crown'}, '👑') : null,
+        h('div', {class:'manual', title:'ספירה ידנית (גיבוי)'},
+          h('button', {onclick: () => bump(i, -1)}, '−'),
+          h('button', {onclick: () => bump(i, +1)}, '+')));
+      opts.appendChild(card);
+    });
+    wrap.appendChild(opts);
+
+    if (rev){
+      const verdict = w < 0 ? (total ? 'תיקו! 🤝 נשאיר את זה לגורל' : 'אין קולות — לחצו + לספירה ידנית')
+                            : `הרוב קבע: ${Q.o[w].t} ${w === 0 ? '💗' : '💜'}`;
+      wrap.appendChild(h('div', {class:'verdict'}, verdict));
+      requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.bar').forEach(b => b.style.height = b.dataset.h + '%')));
+    }
+
+    wrap.appendChild(h('div', {class:'controls'},
+      h('button', {class:'btn ghost small', onclick: prev, disabled: G.qi === 0}, '→ הקודמת'),
+      rev ? h('button', {class:'btn pink', onclick: next}, G.qi + 1 >= QUESTIONS.length ? 'לתוצאות הסופיות 🎉' : 'לשאלה הבאה ←')
+          : h('button', {class:'btn pink', onclick: reveal}, 'חשיפה! 👀'),
+      h('span', {style:'width:120px'})));
+  }
+
+  function finalView(){
+    const lb = leaderboard().slice(0, 3), medals = ['🥇','🥈','🥉'];
+    return h('div', {class:'final', style:'display:flex;flex-direction:column;gap:22px'},
+      h('h1', null, 'התחזיות הרשמיות 🔮'),
+      h('div', {class:'sub'}, 'כך הוחלט ברוב קולות בבייבי שאוור של ליה ויובל'),
+      lb.length ? h('div', {class:'podium'},
+        h('div', {class:'pod', style:'background:transparent;box-shadow:none'}, 'הכי מכירות את ליה ויובל:'),
+        lb.map((x, i) => h('div', {class:'pod'}, h('b', null, medals[i]), x.name, ` · ${x.s}`))) : null,
+      h('div', {class:'finalgrid'}, QUESTIONS.map((Q, i) => {
+        const w = G.revealed[i] ? winnerOf(i) : null;
+        const ans = w == null ? '—' : w < 0 ? 'תיקו 🤝' : Q.o[w].t;
+        return h('div', {class:'fcard'}, h('div', {class:'q'}, `${i+1}. ${Q.q}`),
+          h('div', {class:'a', style: w != null && w >= 0 ? `color:${optColor(Q.o[w], w)}` : ''}, ans));
+      })),
+      h('div', {class:'controls'},
+        h('button', {class:'btn ghost small', onclick: () => { G.phase='reveal'; G.qi = QUESTIONS.length-1; commit(); }}, '→ חזרה'),
+        h('button', {class:'btn ghost small', onclick: () => window.print()}, '🖨️ הדפסה / שמירה כ-PDF'),
+        h('span')));
+  }
+
+  /* settings */
+  function openSettings(){
+    const close = () => m.remove();
+    const m = h('div', {class:'modal', onclick: e => { if (e.target === m) close(); }},
+      h('div', {class:'sheet'},
+        h('h2', null, 'הגדרות'),
+        h('div', {class:'note'}, 'תמונות: שמים בתיקייה img את lia.jpg ו-yuval.jpg (מופיעות בשאלות "של ליה או של יובל"), ולכל תשובה אחרת q<מספר שאלה>-1.jpg או -2.jpg, למשל q1-2.jpg = ראש ממשלה. תמונה שחסרה מוחלפת באיור.'),
+        h('label', {class:'toggle'}, h('input', {type:'checkbox', checked: G.autoReveal, onchange: e => { G.autoReveal = e.target.checked; commit(); }}),
+          `חשיפה אוטומטית כשנגמר הזמן (${QUESTION_SECONDS} שניות) או כשכולן הצביעו`),
+        h('div', {class:'note'}, 'כפתורי + / − על כל תשובה הם גיבוי לספירה ידנית (למשל אם מישהי בלי טלפון, או אם החיבור נופל).'),
+        h('div', {class:'row'},
+          h('button', {class:'btn ghost small', onclick: () => { if (confirm('להתחיל מההתחלה עם אותן משתתפות?')){ newGame(true); close(); } }}, 'התחלה מחדש (אותן משתתפות)'),
+          h('button', {class:'btn ghost small', onclick: () => { if (confirm('משחק חדש לגמרי עם קוד חדש?')){ newGame(false); close(); } }}, 'משחק חדש לגמרי')),
+        h('button', {class:'btn', onclick: close}, 'סגירה')));
+    document.body.appendChild(m);
+  }
+  render(true);
+  connect();
+}
+
+/* =========================================================
+   PLAYER (phone)
+   ========================================================= */
+function playerMain(room, b){
+  room = room.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+  const KEY = 'bs_player_' + room;
+  let me = load(KEY, null) || {pid: 'p' + rid(10), name:'', votes:{}};
+  let S = null, client = null, connected = false, failed = false, lastKey = '', recvAt = 0;
+  const T = s => `${TOPIC_ROOT}/${room}/${s}`;
+  const save = () => store(KEY, me);
+
+  function send(topic, obj){ if (client && connected) try{ client.publish(T(topic), JSON.stringify(obj), {qos:1}); }catch(e){} }
+  function join(){ if (me.name) send('join', {pid:me.pid, name:me.name}); }
+  function vote(c){
+    if (!S || S.phase !== 'q') return;
+    me.votes[S.qi] = c; save();
+    send('vote', {pid:me.pid, name:me.name, qi:S.qi, c});
+    render(true);
+  }
+
+  // keep retrying until the host confirms
+  setInterval(() => {
+    if (!connected || !me.name) return;
+    if (!S || !(S.pl||[]).includes(me.pid)) join();
+    if (S && S.phase === 'q' && me.votes[S.qi] != null && !(S.got||[]).includes(me.pid)) send('vote', {pid:me.pid, name:me.name, qi:S.qi, c:me.votes[S.qi]});
+  }, 2500);
+  setInterval(() => { const el = document.getElementById('ptime'); if (el && S && S.phase==='q'){ const l = Math.max(0, S.left - Math.floor((Date.now()-recvAt)/1000)); el.textContent = l ? `⏱ ${l}` : 'הזמן נגמר!'; } }, 500);
+
+  async function connect(){
+    const order = [b, ...BROKERS.map((_,i)=>i).filter(i => i !== b)];
+    // The host is on broker b; only fall back to others if b is unreachable from this phone.
+    for (const i of order){
+      try{
+        client = await connectBroker(i); connected = true; failed = false;
+        client.on('connect', () => { connected = true; client.subscribe(T('state'), {qos:1}); join(); render(true); });
+        client.on('close', () => { connected = false; render(true); });
+        client.on('message', (topic, payload) => {
+          const s = payload.toString(); if (!s) return;
+          try{ const m = JSON.parse(s); if (m && m.v === 1){ S = m; recvAt = Date.now(); render(); } }catch(e){}
+        });
+        client.subscribe(T('state'), {qos:1});
+        join(); render(true);
+        return;
+      }catch(e){}
+    }
+    failed = true; render(true);
+  }
+
+  function shell(...kids){ return h('div', {class:'phone'}, kids); }
+
+  function render(force){
+    const key = JSON.stringify([S && {...S, left:0}, me, connected, failed]);
+    if (!force && key === lastKey) return;
+    lastKey = key;
+    let view;
+    if (!me.name) view = nameView();
+    else if (failed) view = shell(h('div',{class:'big-emoji'},'📡'), h('h1',null,'אין חיבור'), h('p',{class:'lead'},'נסי לרענן את הדף, או לעבור בין Wi-Fi לסלולר. ובינתיים — הרימי יד 🙋‍♀️'), h('button',{class:'btn pink',onclick:()=>location.reload()},'רענון'));
+    else if (!S) view = shell(h('div',{class:'big-emoji'},'⏳'), h('h1',null,'מתחברת…'), h('p',{class:'lead'},`קוד חדר ${room}`));
+    else if (S.phase === 'lobby') view = lobbyView();
+    else if (S.phase === 'q') view = qView();
+    else if (S.phase === 'reveal') view = revealView();
+    else view = endView();
+    $app.replaceChildren(view);
+  }
+
+  function nameView(){
+    const inp = h('input', {class:'field', placeholder:'השם שלך', maxlength:'24', autocomplete:'off', value: me.name || ''});
+    const go = () => { const n = inp.value.trim(); if (!n) return inp.focus(); me.name = n.slice(0,24); save(); join(); render(true); };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    setTimeout(() => inp.focus(), 50);
+    return shell(
+      h('div',{class:'big-emoji'},'🎀'),
+      h('h1', null, 'הבייבי שאוור של ליה ויובל'),
+      h('p', {class:'lead'}, 'איך קוראים לך?'),
+      inp,
+      h('button', {class:'btn pink', onclick: go}, 'נכנסת!'));
+  }
+  function lobbyView(){
+    const inRoom = (S.pl||[]).includes(me.pid);
+    return shell(
+      h('div',{class:'big-emoji'},'👶👶'),
+      h('h1', null, `היי ${me.name}!`),
+      h('p', {class:'lead'}, inRoom ? 'את בפנים ✓ מחכות שהמשחק יתחיל…' : 'מצטרפת…'),
+      h('div', {class:'card'}, h('div', null, `${(S.pl||[]).length} משתתפות כבר כאן`)),
+      h('button', {class:'btn ghost small', onclick: () => { me.name=''; save(); render(true); }}, 'שינוי שם'));
+  }
+  function qView(){
+    const Q = QUESTIONS[S.qi]; if (!Q) return shell(h('p',null,'…'));
+    const my = me.votes[S.qi], ok = my != null && (S.got||[]).includes(me.pid);
+    return shell(
+      h('div', {class:'ptimer'}, `שאלה ${S.qi+1}/${S.n} · `, h('span',{id:'ptime'}, S.left ? `⏱ ${S.left}` : '')),
+      h('div', {class:'pq'}, Q.q),
+      h('div', {class:'pgrid'}, Q.o.map((o, i) => h('button', {
+        class:'pbtn' + (my === i ? ' sel' : my != null ? ' notsel' : ''),
+        style:`background:${optColor(o,i)}`, onclick: () => vote(i)},
+        pic(imgSrc(S.qi, i, o), o.e, 'ppic'),
+        h('span', {class:'ptxt'}, o.t),
+        my === i ? h('span', {class:'tick'}, '✓') : null))),
+      h('div', {class:'pstatus'}, my == null ? 'בחרי תשובה 👆' : ok ? 'ההצבעה נקלטה ✓ אפשר לשנות עד החשיפה' : 'שולחת…'));
+  }
+  function revealView(){
+    const Q = QUESTIONS[S.qi], my = me.votes[S.qi], w = S.win, t = S.tally || [0,0];
+    let emoji = '🤝', msg = 'תיקו!';
+    if (w >= 0){
+      if (my == null){ emoji = '😴'; msg = 'לא הצבעת הפעם'; }
+      else if (my === w){ emoji = '🎉'; msg = 'את עם הרוב!'; }
+      else { emoji = '😅'; msg = 'הלכת נגד הזרם'; }
+    }
+    return shell(
+      h('div', {class:'ptimer'}, `שאלה ${S.qi+1}/${S.n}`),
+      h('div', {class:'big-emoji'}, emoji),
+      h('h1', null, msg),
+      h('div', {class:'card'},
+        h('div', {class:'note'}, Q.q),
+        h('div', {class:'w', style: w >= 0 ? `color:${optColor(Q.o[w], w)}` : ''}, w >= 0 ? Q.o[w].t : 'אין הכרעה'),
+        h('div', {class:'note'}, `${Q.o[0].t}: ${t[0]} · ${Q.o[1].t}: ${t[1]}`)),
+      h('p', {class:'lead'}, 'מסתכלות על המסך הגדול 👀'));
+  }
+  function endView(){
+    const sc = (S.scores||{})[me.pid] || 0, rank = (S.rank||[]).indexOf(me.pid);
+    return shell(
+      h('div', {class:'big-emoji'}, rank === 0 ? '🥇' : rank === 1 ? '🥈' : rank === 2 ? '🥉' : '💗'),
+      h('h1', null, 'זהו, נגמר!'),
+      h('div', {class:'card'},
+        h('div', null, 'היית עם הרוב ב-'),
+        h('div', {class:'w'}, `${sc} שאלות`),
+        rank >= 0 ? h('div', {class:'note'}, `מקום ${rank+1} מתוך ${(S.rank||[]).length}`) : null),
+      h('p', {class:'lead'}, 'מזל טוב לליה וליובל! 🎀'));
+  }
+
+  render(true);
+  connect();
+}
+
+/* ---------- boot ---------- */
+const params = new URLSearchParams(location.search);
+if (params.get('room')) playerMain(params.get('room'), Math.min(BROKERS.length-1, Math.max(0, parseInt(params.get('b')||'0',10)||0)));
+else hostMain();
+</script>
+</body>
+</html>
