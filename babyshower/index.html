@@ -292,13 +292,14 @@ function connectBroker(index){
    ========================================================= */
 function hostMain(){
   const fresh = () => ({room: rid(4), b: 0, phase:'lobby', qi:0, endsAt:0, players:{}, votes:{}, manual:{}, revealed:{}, autoReveal:true});
-  let G = load('bs_host', null) || fresh();
-  store('bs_host', G); // keep the same room code across refreshes
+  const HK = new URLSearchParams(location.search).get('test') ? 'bs_host_test' : 'bs_host';
+  let G = load(HK, null) || fresh();
+  store(HK, G); // keep the same room code across refreshes
   const clients = {}; let connected = false, offline = false, timerInt = null, lastRender = '';
   const anyConnected = () => Object.values(clients).some(c => c && c.connected);
 
   const T = s => `${TOPIC_ROOT}/${G.room}/${s}`;
-  const save = () => store('bs_host', G);
+  const save = () => store(HK, G);
   const playerUrl = () => location.origin + location.pathname + '?room=' + G.room + '&b=' + G.b;
 
   function tally(qi){
