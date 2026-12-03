@@ -294,7 +294,8 @@ function hostMain(){
   const fresh = () => ({room: rid(4), b: 0, phase:'lobby', qi:0, endsAt:0, players:{}, votes:{}, manual:{}, revealed:{}, autoReveal:true});
   let G = load('bs_host', null) || fresh();
   store('bs_host', G); // keep the same room code across refreshes
-  let client = null, connected = false, offline = false, timerInt = null, lastRender = '';
+  const clients = {}; let connected = false, offline = false, timerInt = null, lastRender = '';
+  const anyConnected = () => Object.values(clients).some(c => c && c.connected);
 
   const T = s => `${TOPIC_ROOT}/${G.room}/${s}`;
   const save = () => store('bs_host', G);
@@ -337,30 +338,26 @@ function hostMain(){
     return p;
   }
   function publish(){
-    if (!client || !connected) return;
-    try{ client.publish(T('state'), JSON.stringify(statePayload()), {qos:1, retain:true}); }catch(e){}
+    const msg = JSON.stringify(statePayload());
+    for (const c of Object.values(clients)) if (c && c.connected) { try{ c.publish(T('state'), msg, {qos:1, retain:true}); }catch(e){} }
   }
   function commit(){ save(); publish(); render(); }
 
-  async function connect(){
-    // Try the saved broker first, then the others.
-    const order = [G.b, ...BROKERS.map((_,i)=>i).filter(i => i !== G.b)];
-    for (const i of order){
-      try{
-        const c = await connectBroker(i);
-        if (G.b !== i){ G.b = i; save(); }
-        client = c; connected = true; offline = false;
-        client.on('connect', () => { connected = true; subscribe(); publish(); render(true); });
-        client.on('close', () => { connected = false; render(true); });
-        client.on('offline', () => { connected = false; render(true); });
-        client.on('message', onMessage);
-        subscribe(); publish(); render(true);
-        return;
-      }catch(e){ /* try next */ }
-    }
-    offline = true; render(true);
+  // Listen on every relay at once: phones may land on any of them (spreads the load, survives one relay blocking).
+  function connect(){
+    let pending = BROKERS.length;
+    BROKERS.forEach((_, i) => {
+      connectBroker(i).then(c => {
+        clients[i] = c;
+        const sync = () => { connected = anyConnected(); offline = !connected && pending <= 0; render(true); };
+        c.on('connect', () => { subscribe(c); publish(); sync(); });
+        c.on('close', sync); c.on('offline', sync);
+        c.on('message', onMessage);
+        subscribe(c); connected = true; offline = false; publish(); render(true);
+      }).catch(() => {}).finally(() => { pending--; if (!anyConnected() && pending <= 0){ offline = true; render(true); } });
+    });
   }
-  function subscribe(){ client.subscribe([T('join'), T('vote')], {qos:1}); }
+  function subscribe(c){ try{ c.subscribe([T('join'), T('vote')], {qos:1}); }catch(e){} }
 
   function onMessage(topic, payload){
     let m; try{ m = JSON.parse(payload.toString()); }catch(e){ return; }
@@ -393,8 +390,7 @@ function hostMain(){
   function newGame(keepPlayers){
     const old = G; G = fresh(); G.b = old.b; G.autoReveal = old.autoReveal;
     if (keepPlayers){ G.room = old.room; G.players = old.players; }
-    else if (client){ try{ client.publish(`${TOPIC_ROOT}/${old.room}/state`, '', {qos:1, retain:true}); }catch(e){} }
-    if (client && !keepPlayers){ try{ client.end(true); }catch(e){} client = null; connected = false; connect(); }
+    else for (const c of Object.values(clients)) { try{ c.publish(`${TOPIC_ROOT}/${old.room}/state`, '', {qos:1, retain:true}); c.subscribe([`${TOPIC_ROOT}/${G.room}/join`, `${TOPIC_ROOT}/${G.room}/vote`], {qos:1}); }catch(e){} }
     commit();
   }
 
@@ -589,8 +585,9 @@ function playerMain(room, b){
   setInterval(() => { const el = document.getElementById('ptime'); if (el && S && S.phase==='q'){ const l = Math.max(0, S.left - Math.floor((Date.now()-recvAt)/1000)); el.textContent = l ? `⏱ ${l}` : 'הזמן נגמר!'; } }, 500);
 
   async function connect(){
-    const order = [b, ...BROKERS.map((_,i)=>i).filter(i => i !== b)];
-    // The host is on broker b; only fall back to others if b is unreachable from this phone.
+    // The host listens on every relay; start on a random one so phones on the same Wi-Fi spread out.
+    const start = Math.floor(Math.random() * BROKERS.length);
+    const order = BROKERS.map((_, k) => (start + k) % BROKERS.length);
     for (const i of order){
       try{
         client = await connectBroker(i); connected = true; failed = false;
